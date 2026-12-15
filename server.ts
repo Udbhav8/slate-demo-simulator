@@ -15,6 +15,7 @@ import { renderUi } from "./ui.ts";
 
 const app = new Hono();
 const store = new DemoStore();
+let demoEpoch = Date.now().toString(36);
 
 const deriveUrl = () => (process.env.DERIVE_URL ?? "").replace(/\/$/u, "");
 
@@ -195,13 +196,14 @@ app.get("/api/state", (c) =>
 
 app.post("/api/reset", (c) => {
   store.reset();
-  return c.json({ ok: true });
+  demoEpoch = Date.now().toString(36);
+  return c.json({ ok: true, epoch: demoEpoch });
 });
 
 app.post("/api/vivian/scenario", async (c) => {
   const body = (await c.req.json()) as { scenario: string };
   if (body.scenario === "sarah_first") {
-    const res = await sendVivianLead(SCENARIO_LEADS.sarah_first);
+    const res = await sendVivianLead(SCENARIO_LEADS.sarah_first, `${SCENARIO_LEADS.sarah_first.key}_${demoEpoch}`);
     return c.json({
       ok: true,
       phone: SCENARIO_LEADS.sarah_first.phone,
@@ -210,7 +212,7 @@ app.post("/api/vivian/scenario", async (c) => {
     });
   }
   if (body.scenario === "sarah_second") {
-    const res = await sendVivianLead(SCENARIO_LEADS.sarah_second);
+    const res = await sendVivianLead(SCENARIO_LEADS.sarah_second, `${SCENARIO_LEADS.sarah_second.key}_${demoEpoch}`);
     return c.json({
       ok: true,
       phone: SCENARIO_LEADS.sarah_second.phone,
@@ -219,7 +221,7 @@ app.post("/api/vivian/scenario", async (c) => {
     });
   }
   if (body.scenario === "sarah_duplicate") {
-    const res = await sendVivianLead(SCENARIO_LEADS.sarah_first, SCENARIO_LEADS.sarah_first.key);
+    const res = await sendVivianLead(SCENARIO_LEADS.sarah_first, `${SCENARIO_LEADS.sarah_first.key}_${demoEpoch}`);
     return c.json({
       ok: true,
       phone: SCENARIO_LEADS.sarah_first.phone,

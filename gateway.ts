@@ -114,6 +114,7 @@ export async function handleModelAttempt(req: Request): Promise<Response> {
       },
     }));
     openaiBody.parallel_tool_calls = false;
+    openaiBody.reasoning_effort = "none";
   }
 
   let openaiJson: Record<string, unknown>;

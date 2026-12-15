@@ -336,6 +336,27 @@ app.all("/mcp", (c) =>
 // Derive v2 Model Gateway endpoint (gpt-6.1-terra)
 app.post("/v1/attempts", (c) => handleModelAttempt(c.req.raw));
 
+// HTTPS Mail Relay for Derive Better Auth verification/invite emails
+const recentMail: Array<{ to: string; subject: string; text: string; at: string }> = [];
+app.post("/mail/relay", async (c) => {
+  const expected = process.env.DERIVE_MAIL_TOKEN ?? "";
+  const auth = c.req.header("authorization") ?? "";
+  const tok = /^Bearer\s+(\S+)$/iu.exec(auth)?.[1] ?? "";
+  if (!expected || tok !== expected) return c.json({ error: "Unauthorized" }, 401);
+  const mail = (await c.req.json()) as { to: string; subject: string; text: string };
+  recentMail.unshift({ ...mail, at: new Date().toISOString() });
+  if (recentMail.length > 50) recentMail.pop();
+  console.log(`[mail] to=${mail.to} subject=${mail.subject}`);
+  return c.json({ ok: true });
+});
+app.get("/api/mail", (c) => {
+  const expected = process.env.DERIVE_MAIL_TOKEN ?? "";
+  const auth = c.req.header("authorization") ?? "";
+  const tok = /^Bearer\s+(\S+)$/iu.exec(auth)?.[1] ?? "";
+  if (!expected || tok !== expected) return c.json({ error: "Unauthorized" }, 401);
+  return c.json({ items: recentMail });
+});
+
 const port = Number(process.env.PORT ?? 8080);
 serve({ fetch: app.fetch, port });
 console.log(`Slate Demo Simulator listening on :${port}`);

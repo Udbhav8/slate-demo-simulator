@@ -239,7 +239,7 @@ app.post("/api/vivian/scenario", async (c) => {
     return c.json({
       ok: true,
       phone: MORNING_RUSH_LEADS[0].phone,
-      summary: `Fired ${results.length} leads across Pods A, B & C!`,
+      summary: `Fired ${results.length} leads into the Nurses table!`,
       results,
     });
   }

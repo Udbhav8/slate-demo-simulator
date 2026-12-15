@@ -70,7 +70,9 @@ export async function handleMcpRequest(
   if (expected) {
     const auth = req.headers.get("authorization") ?? "";
     const token = /^Bearer\s+(\S+)$/iu.exec(auth)?.[1] ?? "";
-    const a = Buffer.from(token);
+    // Support unique per-actor grant tokens formatted as "<secret>" or "<secret>.<actor>"
+    const prefix = token.split(".")[0] ?? "";
+    const a = Buffer.from(prefix);
     const b = Buffer.from(expected);
     if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
       return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401 });

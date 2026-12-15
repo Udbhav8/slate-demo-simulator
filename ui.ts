@@ -538,7 +538,7 @@ export function renderUi(deriveUrl: string): string {
       <div>
         <div class="eyebrow teal">Vivian Health · Inbound applications</div>
         <h1 class="page-title">Lead firehose</h1>
-        <p class="page-desc">Each card posts a real Vivian application webhook to Derive v2 with an Idempotency-Key. Watch the delivery log below, then flip to Derive to see the nurse row, Pod assignment and enrichment.</p>
+        <p class="page-desc">Each card posts a real Vivian application webhook to Derive v2 with an Idempotency-Key. Watch the delivery log below, then flip to Derive to see the nurse row and live ATS enrichment.</p>
       </div>
     </div>
 
@@ -546,29 +546,29 @@ export function renderUi(deriveUrl: string): string {
       <article class="scenario">
         <div class="scenario-top"><span class="step">01</span><span class="pill teal"><span class="d"></span>New lead</span></div>
         <h3>Sarah Chen applies for ICU</h3>
-        <p><b>Sarah Chen, RN</b> applies to St. David's ICU in Austin. Derive upserts her row at $0 LLM cost, assigns Pod A and starts enrichment.</p>
-        <div class="pills"><span class="pill">TX Compact RN</span><span class="pill">CCRN</span><span class="pill mono">$2,780/wk</span><span class="pill pod-a">Pod A</span></div>
+        <p><b>Sarah Chen, RN</b> applies to St. David's ICU in Austin. Derive upserts her row at $0 LLM cost and starts live ATS enrichment.</p>
+        <div class="pills"><span class="pill">TX Compact RN</span><span class="pill">CCRN</span><span class="pill mono">$2,780/wk</span></div>
         <button class="btn teal full" type="button" onclick="fireScenario('sarah_first', this)">Send Vivian lead →</button>
       </article>
       <article class="scenario">
         <div class="scenario-top"><span class="step">02</span><span class="pill violet"><span class="d"></span>Merge</span></div>
         <h3>Same nurse, second job</h3>
         <p><b>Sarah</b> applies to Baylor CVICU in Dallas two minutes later. Derive merges onto her existing row and keeps the sticky owner.</p>
-        <div class="pills"><span class="pill">CVICU · Dallas</span><span class="pill mono">$2,850/wk</span><span class="pill pod-a">Pod A</span></div>
+        <div class="pills"><span class="pill">CVICU · Dallas</span><span class="pill mono">$2,850/wk</span></div>
         <button class="btn teal full" type="button" onclick="fireScenario('sarah_second', this)">Send 2nd application →</button>
       </article>
       <article class="scenario">
         <div class="scenario-top"><span class="step">03</span><span class="pill amber"><span class="d"></span>Idempotency</span></div>
         <h3>Replay duplicate webhook</h3>
         <p>Resends Sarah's first webhook with the <b>same Idempotency-Key</b>. Derive ignores it, so the nurse never gets a double text.</p>
-        <div class="pills"><span class="pill mono">viv_sarah_icu_austin_001</span><span class="pill pod-a">Pod A</span></div>
+        <div class="pills"><span class="pill mono">viv_sarah_icu_austin_001</span></div>
         <button class="btn full" type="button" onclick="fireScenario('sarah_duplicate', this)">Replay duplicate →</button>
       </article>
       <article class="scenario">
         <div class="scenario-top"><span class="step">04</span><span class="pill green"><span class="d"></span>Volume</span></div>
         <h3>Morning rush · 5 leads</h3>
-        <p>Five nurses across ER, L&amp;D, Telemetry, OR and Med-Surg land in Pods A, B and C so every recruiter's queue updates live.</p>
-        <div class="pills"><span class="pill">FL · NY · GA · TN · IL</span><span class="pill mono">$2.5k–3.3k/wk</span><span class="pill pod-a">A</span><span class="pill pod-b">B</span><span class="pill pod-c">C</span></div>
+        <p>Five nurses across ER, L&amp;D, Telemetry, OR and Med-Surg land in the unified Nurses table so the pipeline updates live.</p>
+        <div class="pills"><span class="pill">FL · NY · GA · TN · IL</span><span class="pill mono">$2.5k–3.3k/wk</span></div>
         <button class="btn teal full" type="button" onclick="fireScenario('morning_rush', this)">Fire 5 leads →</button>
       </article>
     </div>
@@ -586,12 +586,7 @@ export function renderUi(deriveUrl: string): string {
               <select class="select" id="c-spec"><option>ICU</option><option>ER</option><option>Med-Surg</option><option>Telemetry</option><option>L&amp;D</option><option>OR</option><option>NICU</option></select>
             </div>
           </div>
-          <div class="field-row">
-            <div class="field"><label for="c-loc">Preferred location</label><input class="input" id="c-loc" value="Austin, TX" /></div>
-            <div class="field"><label for="c-pod">Pod</label>
-              <select class="select" id="c-pod"><option>Pod A</option><option>Pod B</option><option>Pod C</option></select>
-            </div>
-          </div>
+          <div class="field"><label for="c-loc">Preferred location</label><input class="input" id="c-loc" value="Austin, TX" /></div>
           <button class="btn teal full" type="submit" id="custom-btn">Send custom lead →</button>
         </form>
       </div>
@@ -697,7 +692,7 @@ var SPECIALTIES = ['All', 'ICU', 'ER', 'Med-Surg', 'Telemetry', 'L&D', 'OR', 'NI
 var QUICK_REPLIES = [
   { mode: 'nurse', label: 'Austin ICU days, $2,700+', text: 'Hey! Looking for day-shift ICU in Austin around $2,700+/wk starting Jan. Active TX compact license & CCRN.' },
   { mode: 'nurse', label: 'Submit me to St. David' + "'" + 's', text: 'Awesome! Can you submit me to St. David' + "'" + 's Medical Center in Austin?' },
-  { mode: 'human', label: 'Marcus jumps in', text: 'Hey Sarah, Marcus here (Pod A Lead) jumping in directly from Zoom! Free for a 5-min call at 3pm?' },
+  { mode: 'human', label: 'Marcus jumps in', text: 'Hey Sarah, Marcus here jumping in directly from Zoom! Free for a 5-min call at 3pm?' },
   { mode: 'nurse', label: 'Reply to Marcus', text: 'Sure thing Marcus, 3pm works great!' }
 ];
 
@@ -969,8 +964,7 @@ async function fireCustomLead(event) {
     nurse_name: byId('c-name').value.trim(),
     phone: byId('c-phone').value.trim(),
     specialty: byId('c-spec').value,
-    preferred_location: byId('c-loc').value.trim(),
-    pod: byId('c-pod').value
+    preferred_location: byId('c-loc').value.trim()
   };
   setBusy(btn, true, 'Sending');
   try {
@@ -1212,7 +1206,7 @@ function renderThreads() {
       avatar(t.nurse_name) +
       '<span class="thread-body">' +
         '<span class="thread-top"><span class="thread-name">' + esc(displayName(t.nurse_name)) + '</span><span class="thread-time">' + (last ? esc(shortTime(last.date_time)) : '') + '</span></span>' +
-        '<span class="thread-badges"><span class="pill ' + podClass(t.pod) + '">' + esc(t.pod) + '</span><span class="pill">' + esc(t.specialty) + '</span>' +
+        '<span class="thread-badges"><span class="pill">' + esc(t.specialty) + '</span>' +
           (hasTakeover(t) ? '<span class="pill amber">Human takeover</span>' : '') + '</span>' +
         '<span class="thread-preview">' + (last ? prefix + esc(last.message) : 'No messages yet') + '</span>' +
       '</span></button>';
@@ -1302,7 +1296,7 @@ function renderChat() {
   setHtml(byId('chat-head'),
     '<div class="chat-who">' + avatar(t.nurse_name, 'lg') + '<div>' +
       '<div class="chat-name">' + esc(displayName(t.nurse_name)) + '</div>' +
-      '<div class="chat-meta"><span class="mono">' + esc(prettyPhone(t.phone)) + '</span><span class="pill ' + podClass(t.pod) + '">' + esc(t.pod) + '</span><span class="pill">' + esc(t.specialty) + '</span>' +
+      '<div class="chat-meta"><span class="mono">' + esc(prettyPhone(t.phone)) + '</span><span class="pill">' + esc(t.specialty) + '</span>' +
       (takeover ? '<span class="pill amber"><span class="d"></span>Human takeover</span>' : '<span class="pill violet"><span class="d"></span>AI agent active</span>') + '</div>' +
     '</div></div>' +
     '<span class="pill mono zoom">to/from ' + esc(prettyPhone(SLATE_ZOOM_NUMBER)) + '</span>');
